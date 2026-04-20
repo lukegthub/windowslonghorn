@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<title>Windows Longhorn - The Next Generation of Windows</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@100;300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Background & Gradient Overlay ── */
+  #bg-image {
+    position: fixed;
+    inset: 0;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    transition: background-image 0.8s ease, background-position 0.8s ease;
+    z-index: 0;
+  }
+
+  #bg-gradient {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    transition: background 1s ease;
+  }
+
+  /* ── Layout ── */
+  #page {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 8px 16px;
+    background: transparent;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-area img.windows-flag {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+  }
+
+  .logo-area .vista-text {
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 100;
+    font-size: 32px;
+    color: #fff;
+    letter-spacing: 0px;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+  }
+
+  .logo-area .vista-text span {
+    font-style: italic;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .header-right a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 11px;
+    font-family: Verdana, sans-serif;
+  }
+  .header-right a:hover { text-decoration: underline; }
+  .header-right .sep { margin: 0 6px; color: rgba(255,255,255,0.5); }
+
+  /* ── Main area ── */
+  main {
+    display: flex;
+    flex: 1;
+    padding: 0 0 0 0;
+    align-items: flex-start;
+  }
+
+  /* ── Left Panel ── */
+  #left-panel {
+    width: 170px;
+    min-width: 170px;
+    margin: 10px 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-y: auto;
+    max-height: 100%;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border-radius: 6px;
+  }
+
+  .nav-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 10px 10px 14px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.12);
+    border: none;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    transition: background 0.2s;
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+
+  .nav-btn:first-child {
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-top: 1px solid rgba(255,255,255,0.18);
+  }
+
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.18);
+  }
+
+  .nav-btn.active {
+    background: rgba(255,255,255,0.22);
+  }
+
+  .nav-btn span.nav-label {
+    font-family: 'Verdana', sans-serif;
+    font-weight: 300;
+    font-size: 13.5px;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+    white-space: nowrap;
+  }
+
+  .nav-btn .nav-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .nav-icon, .capable-badge, .header-right a, #info-for a, .footer-left a {
+  pointer-events: none;
+  cursor: default;
+}
+
+#loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #fff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+#loading-overlay.visible {
+  display: flex;
+}
+
+#loading-bar-track {
+  width: 300px;
+  height: 20px;
+  border: 1px solid #aaa;
+  margin-top: 16px;
+  background: #f0f0f0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#loading-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(to right, #1a6196, #4ab0f5);
+  transition: width 0.1s linear;
+}
+
+#loading-text {
+  font-size: 13px;
+  color: #333;
+  margin-top: 10px;
+}
+
+#loading-url {
+  font-size: 11px;
+  color: #888;
+  margin-top: 4px;
+  font-family: Verdana, sans-serif;
+}
+
+  /* Info For sub-links */
+  #info-for {
+    margin-top: 8px;
+    padding: 8px 14px;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+
+  #info-for .info-title {
+    font-family: Verdana, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+  }
+
+  #info-for a {
+    display: block;
+    font-family: Verdana, sans-serif;
+    font-size: 10px;
+    color: rgba(180,210,255,0.9);
+    text-decoration: none;
+    padding: 2px 0 2px 8px;
+  }
+  #info-for a:hover { text-decoration: underline; }
+
+  /* Windows logo sphere at bottom of panel */
+  .panel-sphere {
+    width: 80px;
+   height: 80px;
+   margin: 16px auto 0 auto;
+   display: block;
+   filter: drop-shadow(0 0 10px rgba(100,160,255,0.4));
+   -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+   mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  }
+
+  /* ── Content Area ── */
+  #content {
+    flex: 1;
+    padding: 30px 40px 20px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── Section Cards ── */
+  .section-card {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeIn 0.5s ease;
+  }
+  .section-card.visible { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-card h2 {
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 100;
+    font-size: 30px;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.7);
+    letter-spacing: 0.5px;
+  }
+
+  .section-card h2 strong {
+    font-weight: 400;
+  }
+
+  .section-card p {
+    font-family: Verdana, sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.7;
+    max-width: 360px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+
+  .section-card a.card-link {
+    font-family: Verdana, sans-serif;
+    font-size: 11px;
+    color: rgba(180,220,255,0.95);
+    text-decoration: none;
+  }
+  .section-card a.card-link:hover { text-decoration: underline; }
+
+  .arrow-link::after {
+    content: ' →';
+  }
+
+  /* Get Ready two-column */
+  .get-ready-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+  }
+
+  .get-ready-col {
+    flex: 0 0 auto;
+    max-width: 280px;
+  }
+  .capable-badge {
+    width: 58px;
+    height: 72px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  
+  /* ── Error Modal (image 3 style) ── */
+  #error-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #fff;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    padding: 50px 60px;
+    overflow-y: auto;
+  }
+
+  #error-overlay.visible { display: block; }
+
+  #error-overlay h1 {
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 300;
+    font-size: 38px;
+    color: #1a6196;
+    margin-bottom: 28px;
+  }
+
+  #error-overlay ul {
+    list-style: disc;
+    margin-left: 28px;
+    color: #333;
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  #error-overlay ul li {
+    margin-bottom: 4px;
+  }
+
+  #error-close-btn {
+    margin-top: 30px;
+    padding: 5px 16px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 13px;
+    background: #f0f0f0;
+    border: 1px solid #aaa;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  #error-close-btn:hover { background: #e0e0e0; }
+
+  /* ── Footer ── */
+  footer {
+    position: relative;
+    z-index: 2;
+    background: rgba(0,0,0,0.45);
+    padding: 6px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .footer-left .footer-links {
+    display: flex;
+    gap: 0;
+    align-items: center;
+  }
+
+  .footer-left .footer-links a,
+  .footer-left .footer-links span {
+    font-family: Verdana, sans-serif;
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+  }
+  .footer-left .footer-links a:hover { text-decoration: underline; }
+  .footer-left .footer-links .fsep { margin: 0 5px; color: rgba(255,255,255,0.35); }
+
+  .footer-left .footer-copy {
+    font-family: Verdana, sans-serif;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .footer-right img {
+    height: 54px;
+    object-fit: contain;
+    opacity: 0.85;
+    filter: brightness(0) invert(1);
+  }
+</style>
+</head>
+<body>
+
+<!-- Background Layer -->
+<div id="bg-image"></div>
+<div id="bg-gradient"></div>
+
+<!-- Page -->
+<div id="page">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-area">
+      <img class="windows-flag"
+        src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/7da8855e-55d1-4cd3-ba5b-f8f32c4cdc1d/df4yf88-a1cd5d41-2c93-4646-8370-bee764da61cd.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi83ZGE4ODU1ZS01NWQxLTRjZDMtYmE1Yi1mOGYzMmM0Y2RjMWQvZGY0eWY4OC1hMWNkNWQ0MS0yYzkzLTQ2NDYtODM3MC1iZWU3NjRkYTYxY2QucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.r9NcrM4XTBa1lqLj0aokRZb9g_7LaxthwEd4GKkZGew"
+        alt="Windows Logo">
+      <div class="vista-text">Windows Longhorn</div>
+    </div>
+    <div class="header-right">
+      <a href="#" onclick="showError(event)">Home</a>
+      <span class="sep">|</span>
+      <a href="#" onclick="showError(event)">Worldwide</a>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main>
+    <!-- Left Panel -->
+    <div id="left-panel">
+      <button class="nav-btn" id="btn-experience" onclick="setSection('experience')">
+        <span class="nav-label">The Experience</span>
+        <img class="nav-icon"
+          src="https://www.iconarchive.com/download/i47362/icons-land/vista-hardware-devices/Computer.ico"
+          onerror="this.src='https://i.imgur.com/8nLFCVP.png'"
+          alt="">
+      </button>
+      <button class="nav-btn" id="btn-features" onclick="setSection('features')">
+        <span class="nav-label">The Features</span>
+        <img class="nav-icon"
+          src="https://www.rw-designer.com/icon-image/28180-256x256x32.png"
+          onerror="this.src='https://i.imgur.com/Q5QYQZZ.png'"
+          alt="">
+      </button>
+      <button class="nav-btn" id="btn-community" onclick="setSection('community')">
+        <span class="nav-label">The Community</span>
+        <img class="nav-icon"
+          src="https://files.softicons.com/download/toolbar-icons/vista-base-software-icons-2-by-icons-land/ico/Globe2.ico"
+          onerror="this.src='https://i.imgur.com/rJ2YYZL.png'"
+          alt="">
+      </button>
+      <button class="nav-btn" id="btn-getready" onclick="setSection('getready')">
+        <span class="nav-label">Get Ready</span>
+        <img class="nav-icon"
+          src="https://files.softicons.com/download/computer-icons/vista-hardware-devices-icons-by-icons-land/ico/DVDBox_DVD.ico"
+          onerror="this.src='https://i.imgur.com/2t9GYYQ.png'"
+          alt="">
+      </button>
+
+      <!-- Info For -->
+      <div id="info-for">
+        <div class="info-title">Information For</div>
+      </div>
+
+      <!-- Vista sphere -->
+      <img class="panel-sphere"
+        src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/7da8855e-55d1-4cd3-ba5b-f8f32c4cdc1d/df4yf88-a1cd5d41-2c93-4646-8370-bee764da61cd.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi83ZGE4ODU1ZS01NWQxLTRjZDMtYmE1Yi1mOGYzMmM0Y2RjMWQvZGY0eWY4OC1hMWNkNWQ0MS0yYzkzLTQ2NDYtODM3MC1iZWU3NjRkYTYxY2QucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.r9NcrM4XTBa1lqLj0aokRZb9g_7LaxthwEd4GKkZGew"
+        alt="Windows Longhorn">
+    </div>
+
+    <!-- Content -->
+    <div id="content">
+
+      <!-- The Experience -->
+      <div class="section-card" id="sec-experience">
+        <h2>Introducing Windows Longhorn</h2>
+        <p>We are entering a new era of personal computing — one where your PC understands you, adapts to you, and works the way you think.</p>
+        <p>Windows Longhorn is not simply the next version of Windows. It is a reimagining of what an operating system can be.
+With its revolutionary Avalon graphics engine and the Aero Glass interface, Longhorn renders your digital world in breathtaking clarity — translucent windows, fluid animations, and a visual depth that makes every interaction feel alive. Your desktop is no longer a flat surface. It is a living, breathing space.</p>
+        <p>Built on the foundation of WinFS — a next-generation file system that understands the relationships between your documents, photos, music, and contacts — Longhorn makes finding information as natural as thinking about it.</p>
+        <p>No more searching through folders. Your data finds you.
+Windows Longhorn. The future, made personal.</p>
+      </div>
+
+      <!-- The Features -->
+      <div class="section-card" id="sec-features">
+        <h2>Introducing The Features</h2>
+        <p>Windows Longhorn introduces a set of technologies so advanced, they will permanently change what people expect from a computer.</p>
+        <p>Avalon, the new presentation engine, harnesses the full power of your graphics hardware to deliver a visual experience never before seen on a PC. Every window, every animation, every transition is rendered with cinematic precision. Indigo, Longhorn's communication framework, connects applications and services seamlessly — locally and across the network — opening a new world of possibilities for developers and users alike.</p>
+        <p>WinFS transforms the way data is stored and retrieved, treating your files not as isolated objects but as richly connected information — linked by meaning, context, and relationship. Search is instant. Organization is automatic. The clutter disappears.
+Together, these technologies do not simply revolutionize the PC. They redefine what digital life can be.</p>
+      </div>
+
+      <!-- The Community -->
+      <div class="section-card" id="sec-community">
+        <h2>Digital Community</h2>
+        <p>For the first time, Windows is designed from the ground up to bring people together in ways that feel natural, immediate, and deeply human.</p>
+        <p>Windows Longhorn makes communication effortless. Integrated presence awareness lets you see when friends and colleagues are available, right from within any application. Share documents, photos, and ideas in real time — without attachments, without friction, without barriers.</p>
+        <p>With Longhorn's peer-to-peer collaboration tools, communities form organically around shared interests, projects, and passions. Whether you are across the street or across the world, Longhorn closes the distance.
+This is not just a new operating system. It is a new way of being connected.</p>
+      </div>
+
+      <!-- Get Ready -->
+      <div class="section-card" id="sec-getready">
+        <h2>Try <strong>Windows Longhorn</strong></h2>
+        <p>Windows Longhorn Release Candidate 1 (RC1) is available through the Customer Preview Program. Try this pre-release version of Windows Longhorn now.
+          <a href="#" class="card-link arrow-link" onclick="showError(event)"></a>
+        </p>
+
+        <div class="get-ready-row" style="margin-top:10px;">
+          <div class="get-ready-col">
+            <h2 style="font-size:22px;">Windows Longhorn <strong>Capable PCs</strong></h2>
+            <p style="margin-top:8px;">Getting ready to buy a Windows XP-based computer? Here's how to make sure it will be able to run Windows Longhorn.
+              <a href="#" class="card-link arrow-link" onclick="showError(event)"></a>
+            </p>
+          </div>
+          <div>
+            <a href="#" onclick="showError(event)">
+              <img class="capable-badge"
+                src="designedwindows longhorn.png"
+                alt="Designed for Windows XP / Longhorn Capable">
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-left">
+      <div class="footer-links">
+        <a href="#" onclick="showError(event)">Manage Your Profile</a>
+        <span class="fsep">|</span>
+        <a href="#" onclick="showError(event)">Contact Us</a>
+        <span class="fsep">|</span>
+        <a href="#" onclick="showError(event)">RSS: New Windows Longhorn Content</a>
+      </div>
+      <div class="footer-links" style="margin-top:2px;">
+        <a href="#" onclick="showError(event)">Terms of Use</a>
+        <span class="fsep">|</span>
+        <a href="#" onclick="showError(event)">Trademarks</a>
+        <span class="fsep">|</span>
+        <a href="#" onclick="showError(event)">Privacy Statement</a>
+      </div>
+      <div class="footer-copy">©2004 Microsoft Corporation. All rights reserved.</div>
+    </div>
+    <div class="footer-right">
+      <img
+        src="https://cdn.freebiesupply.com/logos/large/2x/microsoft-3-logo-black-and-white.png"
+        alt="Microsoft">
+    </div>
+  </footer>
+
+</div><!-- /page -->
+<div id="loading-overlay">
+  <div id="loading-url">Starting download...</div>
+  <div id="loading-bar-track">
+    <div id="loading-bar-fill"></div>
+  </div>
+  <div id="loading-text">Preparing the setup...</div>
+</div>
+
+<!-- Error Overlay (Image 3) -->
+<div id="error-overlay">
+  <h1>This page can't be displayed</h1>
+  <ul>
+    <li>Make sure the web address <strong>http://localhost:1329</strong> is correct.</li>
+    <li>Look for the page with your search engine.</li>
+    <li>Refresh the page in a few minutes.</li>
+  </ul>
+  <button id="error-close-btn" onclick="closeError()">Fix connection problems</button>
+</div>
+
+<script>
+// ── Section data ──
+const sections = {
+  experience: {
+    bg: 'https://images.unsplash.com/photo-1626040888045-fce5420d79c7?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', // mountain/hill
+    gradientColors: ['rgba(10,40,20,0.55)', 'rgba(5,25,10,0.82)'],
+    infoLinks: ['Developers','IT Professionals','Partners','Media Relations']
+  },
+  features: {
+    bg: 'https://static.vecteezy.com/system/resources/previews/071/806/464/non_2x/nature-background-nature-wallpaper-wispy-cirrus-clouds-streak-across-a-vast-clear-blue-sky-fading-into-white-free-photo.jpg', // tech/circuit
+    gradientColors: ['rgba(10,20,50,0.45)', 'rgba(5,10,35,0.85)'],
+    infoLinks: ['Businesses','Developers','IT Professionals','Partners']
+  },
+  community: {
+    bg: 'https://wallpapers.com/images/hd/daytime-city-view-san-francisco-4k-1f5a3lkpvvtk0f7v.jpg', // people/city
+    gradientColors: ['rgba(30,20,5,0.45)', 'rgba(20,10,0,0.82)'],
+    infoLinks: ['Businesses','Developers','IT Professionals','Media Relations']
+  },
+  getready: {
+    bg: 'https://images.pexels.com/photos/53594/blue-clouds-day-fluffy-53594.jpeg', // golden field
+    gradientColors: ['rgba(60,30,0,0.35)', 'rgba(40,15,0,0.82)'],
+    infoLinks: ['Businesses','Developers','IT Professionals','Media Relations','Partners']
+  }
+};
+
+let currentSection = null;
+
+function setSection(name) {
+  if (currentSection === name) return;
+  currentSection = name;
+
+  // Update nav buttons
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + name).classList.add('active');
+
+  // Hide all sections, show target
+  document.querySelectorAll('.section-card').forEach(s => s.classList.remove('visible'));
+  document.getElementById('sec-' + name).classList.add('visible');
+
+  const data = sections[name];
+
+  // Set background image
+  const bgEl = document.getElementById('bg-image');
+  bgEl.style.backgroundImage = `url('${data.bg}')`;
+
+  // Compute gradient from colors
+  const [c1, c2] = data.gradientColors;
+  document.getElementById('bg-gradient').style.background =
+    `linear-gradient(to bottom, ${c1} 0%, ${c2} 100%)`;
+
+  // Update info-for links
+  const infoDiv = document.getElementById('info-for');
+  infoDiv.innerHTML = `<div class="info-title">Information For</div>` +
+    data.infoLinks.map(l =>
+      `<a href="#" onclick="showError(event)">${l}</a>`
+    ).join('');
+}
+
+function showError(e) {
+  if (e) e.preventDefault();
+
+  const overlay = document.getElementById('loading-overlay');
+  const bar = document.getElementById('loading-bar-fill');
+  const text = document.getElementById('loading-text');
+
+  overlay.classList.add('visible');
+  bar.style.width = '0%';
+
+  const messages = [
+    'Preparing the setup...',
+    'The download is being prepared...',
+    '...',
+    'Almost there...'
+  ];
+
+  let progress = 0;
+  let msgIndex = 0;
+
+  const interval = setInterval(() => {
+    // Random slow/fast jumps like a real browser
+    progress += Math.random() * 12 + 3;
+    if (progress > 95) progress = 95;
+    bar.style.width = progress + '%';
+
+    // Cycle through messages
+    msgIndex = Math.floor((progress / 100) * messages.length);
+    text.textContent = messages[Math.min(msgIndex, messages.length - 1)];
+
+    // When "stuck" at 95%, give up and show error
+    if (progress >= 95) {
+      clearInterval(interval);
+      bar.style.width = '100%';
+      setTimeout(() => {
+        overlay.classList.remove('visible');
+        document.getElementById('error-overlay').classList.add('visible');
+      }, 800);
+    }
+  }, 200);
+}
+</script>
+</body>
+</html>
